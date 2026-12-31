@@ -1,4 +1,5 @@
 import pandas as pd
+import matplotlib.pyplot as plt
 
 min_ts_attempts = 300
 
@@ -16,3 +17,22 @@ def prepare(master, min_tsa=min_ts_attempts):
 
     # Drop low-volume players
     return df[df["TSA"] >= min_tsa].copy()
+
+def usage_vs_efficiency(df, save_path=None):
+    x = df["USG%"]
+    y = df["rel_ts"] * 100  # percentage points off league average
+
+    fig, ax = plt.subplots(figsize=(8, 6))
+    ax.scatter(x, y, alpha=0.3, s=15)
+    ax.axhline(0, color="gray", linewidth=1)
+    ax.set_xlabel("Usage rate (USG%)")
+    ax.set_ylabel("TS% vs. league average (percentage points)")
+    ax.set_title("Usage vs. relative efficiency, 2017-2026 (300+ TS attempts)")
+    if save_path:
+        fig.savefig(save_path, dpi=150, bbox_inches="tight")
+    return fig
+
+def correlations(df):
+    overall = df["USG%"].corr(df["rel_ts"])
+    by_season = df.groupby("Season").apply(lambda g: g["USG%"].corr(g["rel_ts"]))
+    return overall, by_season
