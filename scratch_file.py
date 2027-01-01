@@ -12,4 +12,12 @@ overall, by_season = correlations(df)
 print("Overall r:", round(overall, 3))
 print(by_season.round(3))
 
-print(df.nlargest(5, "rel_ts")[["Player", "Season", "USG%", "rel_ts"]])
+# Investigating 2021 to 2022 Drop
+# Potentially occured due rule changes cracking down on 'unnatural shooting motions.'
+
+# FT Rate
+g = master.groupby("Season")[["FTA", "FGA"]].sum()
+print((g["FTA"] / g["FGA"]).round(3))
+
+# Trae Young Efficiency Check
+print(df[df["Player"] == "Trae Young"][["Season", "USG%", "rel_ts"]])
