@@ -36,3 +36,17 @@ def correlations(df):
     overall = df["USG%"].corr(df["rel_ts"])
     by_season = df.groupby("Season").apply(lambda g: g["USG%"].corr(g["rel_ts"]))
     return overall, by_season
+
+def build_pairs(master, min_tsa=min_ts_attempts):
+    df = prepare(master, min_tsa)
+    keep = ["Player-additional", "Season", "USG%", "rel_ts", "TSA", "Pos"]
+
+    this_year = df[keep + ["Player"]]
+    next_year = df[keep].copy()
+    next_year["Season"] = next_year["Season"] - 1   # lines season t+1 up with season t
+
+    pairs = this_year.merge(next_year, on=["Player-additional", "Season"],
+                            suffixes=("", "_next"))
+    pairs["delta_usg"] = pairs["USG%_next"] - pairs["USG%"]
+    pairs["delta_rel_ts"] = (pairs["rel_ts_next"] - pairs["rel_ts"]) * 100
+    return pairs
