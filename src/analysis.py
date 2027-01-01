@@ -50,3 +50,17 @@ def build_pairs(master, min_tsa=min_ts_attempts):
     pairs["delta_usg"] = pairs["USG%_next"] - pairs["USG%"]
     pairs["delta_rel_ts"] = (pairs["rel_ts_next"] - pairs["rel_ts"]) * 100
     return pairs
+
+def regression_to_mean_plot(pairs, save_path=None):
+    x = pairs["rel_ts"] * 100
+    y = pairs["delta_rel_ts"]
+
+    fig, ax = plt.subplots(figsize=(8, 6))
+    ax.scatter(x, y, alpha=0.3, s=15)
+    ax.axhline(0, color="gray", linewidth=1)
+    ax.set_xlabel("Efficiency this season (points vs. league TS%)")
+    ax.set_ylabel("Change in efficiency next season")
+    ax.set_title("Regression to the mean: efficient seasons are followed by drops")
+    if save_path:
+        fig.savefig(save_path, dpi=150, bbox_inches="tight")
+    return fig
